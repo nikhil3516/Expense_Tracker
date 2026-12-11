@@ -67,12 +67,12 @@ Available categories (`categories` array):
 
 ### Core Operations in `App.jsx`
 
-- **Summary Totals:** Computes `totalIncome`, `totalExpenses`, and `balance` from `transactions`.
+- **Summary Totals:** Uses `sumByType` to sum numeric `amount` values for `totalIncome` (`"income"`) and `totalExpenses` (`"expense"`), then computes `balance = totalIncome - totalExpenses`.
 - **Filtering:** Applies `filterType` and `filterCategory` sequentially to produce `filteredTransactions`.
 - **Adding Transactions (`handleSubmit`):**
   - Prevents full page reload via `e.preventDefault()`.
-  - Ignores submission if `description` or `amount` is empty.
-  - Creates a new transaction with `id: Date.now()` and today's `YYYY-MM-DD` date (`new Date().toISOString().split('T')[0]`).
+  - Parses `amount` with `Number(amount)` and ignores submission if `description`, `amount`, or the parsed number (`Number.isNaN`) is invalid.
+  - Creates a new transaction with `id: Date.now()`, numeric `amount`, and today's `YYYY-MM-DD` date (`new Date().toISOString().split('T')[0]`).
   - Appends the transaction to `transactions` and resets form fields back to defaults.
 - **Persistence:** State lives only in React memory (`useState`), so refreshing the page resets everything back to the 8 initial transactions.
 
@@ -89,18 +89,15 @@ Available categories (`categories` array):
 
 ---
 
-## 5. Known Bugs & Starter-Code Quirks
+## 5. Known Quirks & Fixed Issues
 
-As noted in `README.md`, this starter project intentionally contains issues meant to be improved:
+As noted in `README.md`, this starter project intentionally included issues meant to be improved:
 
-1. **String Concatenation Bug in Totals (`src/App.jsx` lines 25–31):**
-   - `amount` values in the initial `transactions` array are strings (e.g. `"5000"`, `"1200"`), and `<input type="number">` also produces string values via `e.target.value`.
-   - `reduce((sum, t) => sum + t.amount, 0)` therefore concatenates strings instead of adding numbers:
-     - `totalIncome` becomes `"05000"` instead of `5000`.
-     - `totalExpenses` becomes `"0120015080095654515"` instead of `2370`.
-     - `balance` (`totalIncome - totalExpenses`) coerces those concatenated strings into numbers, resulting in a wildly inaccurate negative number.
+1. **String Concatenation Bug in Totals (Fixed in `src/App.jsx`):**
+   - Previously, `amount` values were stored as strings in initial state and from `<input type="number">`, causing `.reduce((sum, t) => sum + t.amount, 0)` to concatenate strings instead of adding numbers.
+   - Now, initial `transactions` entries store numeric `amount` values, `handleSubmit` parses `Number(amount)` before adding to `transactions`, and `sumByType` sums them cleanly (`totalIncome`: `5000`, `totalExpenses`: `2370`, `balance`: `2630`).
 2. **Mismatched Sample Data (`src/App.jsx` line 9):**
-   - `"Freelance Work"` (`id: 4`, `amount: "800"`, `category: "salary"`) has `type: "expense"` instead of `"income"`.
+   - `"Freelance Work"` (`id: 4`, `amount: 800`, `category: "salary"`) has `type: "expense"` instead of `"income"`.
 3. **Unused Delete Button Styling (`src/App.css` lines 141–148):**
    - `.delete-btn` is styled in `App.css`, and there are empty lines in the `<table>` markup in `App.jsx`, but no delete button or delete handler is implemented yet.
 4. **Monolithic Component:**
