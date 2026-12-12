@@ -1,9 +1,9 @@
 import { useState } from "react";
 
 /**
- * Displays transactions in a table with type and category filters.
+ * Displays transactions in a table with type/category filters and delete actions.
  */
-function TransactionList({ transactions, categories }) {
+function TransactionList({ transactions, categories, onDeleteTransaction }) {
   const [filterType, setFilterType] = useState("all");
   const [filterCategory, setFilterCategory] = useState("all");
 
@@ -46,23 +46,40 @@ function TransactionList({ transactions, categories }) {
             <th>Description</th>
             <th>Category</th>
             <th>Amount</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody>
-          {filteredTransactions.map((t) => (
-            <tr key={t.id}>
-              <td>{t.date}</td>
-              <td>{t.description}</td>
-              <td>{t.category}</td>
-              <td
-                className={
-                  t.type === "income" ? "income-amount" : "expense-amount"
-                }
-              >
-                {t.type === "income" ? "+" : "-"}${t.amount}
-              </td>
+          {filteredTransactions.length === 0 ? (
+            <tr>
+              <td colSpan={5}>No transactions found.</td>
             </tr>
-          ))}
+          ) : (
+            filteredTransactions.map((t) => (
+              <tr key={t.id}>
+                <td>{t.date}</td>
+                <td>{t.description}</td>
+                <td>{t.category}</td>
+                <td
+                  className={
+                    t.type === "income" ? "income-amount" : "expense-amount"
+                  }
+                >
+                  {t.type === "income" ? "+" : "-"}${t.amount}
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    className="delete-btn"
+                    onClick={() => onDeleteTransaction(t.id)}
+                    aria-label={`Delete ${t.description}`}
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))
+          )}
         </tbody>
       </table>
     </div>

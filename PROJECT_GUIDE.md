@@ -57,14 +57,14 @@ expense-tracker-starter/
 ### Component Hierarchy & Data Flow
 
 ```text
-App (owns `transactions`, `CATEGORIES`, `handleAddTransaction`)
+App (owns `transactions`, `CATEGORIES`, `handleAddTransaction`, `handleDeleteTransaction`)
  ├── Summary            ← props: { transactions }
  ├── TransactionForm    ← props: { categories, onAddTransaction }
- └── TransactionList    ← props: { transactions, categories }
+ └── TransactionList    ← props: { transactions, categories, onDeleteTransaction }
 ```
 
 - **State ownership:** Shared transaction data (`transactions`) is lifted to `App.jsx`, while UI-specific state (`description`, `amount`, `type`, `category` in `TransactionForm`; `filterType`, `filterCategory` in `TransactionList`) is colocated inside the child component that uses it.
-- **Unidirectional flow:** `App` passes `transactions` down to `Summary` and `TransactionList`, and passes `handleAddTransaction` down to `TransactionForm` to append newly submitted transactions.
+- **Unidirectional flow:** `App` passes `transactions` down to `Summary` and `TransactionList`, `handleAddTransaction` down to `TransactionForm` to append newly submitted transactions, and `handleDeleteTransaction` down to `TransactionList` to remove transactions by `id`.
 
 ### State Across Components
 
@@ -89,7 +89,7 @@ Available categories (`CATEGORIES` constant in `App.jsx`):
   - Parses `amount` with `Number(amount)` and ignores submission if `description`, `amount`, or the parsed number (`Number.isNaN`) is invalid.
   - Creates a new transaction with `id: Date.now()`, numeric `amount`, and today's `YYYY-MM-DD` date (`new Date().toISOString().split('T')[0]`).
   - Passes the new transaction to `onAddTransaction` (`handleAddTransaction` in `App.jsx`, which appends to `transactions`) and resets form fields back to defaults.
-- **Filtering (`src/components/TransactionList.jsx`):** Filters `transactions` against both `filterType` and `filterCategory` to produce `filteredTransactions`.
+- **Filtering & Deleting (`src/components/TransactionList.jsx`):** Filters `transactions` against both `filterType` and `filterCategory` to produce `filteredTransactions`, and invokes `onDeleteTransaction(t.id)` (`handleDeleteTransaction` in `App.jsx`) when a row's `Delete` button is clicked.
 - **Persistence:** State lives only in React memory (`useState` in `App.jsx`), so refreshing the page resets everything back to the 8 initial transactions.
 
 ---
@@ -101,7 +101,7 @@ Available categories (`CATEGORIES` constant in `App.jsx`):
 1. **Header (`App.jsx`):** Title (`Finance Tracker`) and subtitle (`Track your income and expenses`).
 2. **Summary Cards (`Summary.jsx`, `.summary`):** Three side-by-side cards showing **Income** (green), **Expenses** (red), and **Balance**.
 3. **Add Transaction Form (`TransactionForm.jsx`, `.add-transaction`):** Inputs for description, amount, type, category, and an `Add` button.
-4. **Transactions Table (`TransactionList.jsx`, `.transactions`):** Filter dropdowns (`All Types`, `All Categories`) above a table displaying `Date`, `Description`, `Category`, and signed `Amount` (`+$...` or `-$...`).
+4. **Transactions Table (`TransactionList.jsx`, `.transactions`):** Filter dropdowns (`All Types`, `All Categories`) above a table displaying `Date`, `Description`, `Category`, signed `Amount` (`+$...` or `-$...`), and an `Action` column with a `.delete-btn` `Delete` button per row.
 
 ---
 
@@ -117,5 +117,6 @@ As noted in `README.md`, this starter project intentionally included issues mean
    - Now separated into `src/components/Summary.jsx`, `src/components/TransactionForm.jsx`, and `src/components/TransactionList.jsx`, with `App.jsx` managing shared `transactions` state and component composition.
 3. **Mismatched Sample Data (`src/App.jsx` line 14):**
    - `"Freelance Work"` (`id: 4`, `amount: 800`, `category: "salary"`) has `type: "expense"` instead of `"income"`.
-4. **Unused Delete Button Styling (`src/App.css` lines 141–148):**
-   - `.delete-btn` is styled in `App.css`, but no delete button or delete handler is implemented yet.
+4. **Delete Button Implementation (Fixed):**
+   - `.delete-btn` in `src/App.css` was previously unused with no delete button or handler.
+   - Now wired to `handleDeleteTransaction` in `src/App.jsx` and rendered in the `Action` column of `src/components/TransactionList.jsx`.
